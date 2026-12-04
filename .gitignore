@@ -1,0 +1,14 @@
+.dart_tool/
+.packages
+build/
+coverage/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+*client_secret*
+*credentials*

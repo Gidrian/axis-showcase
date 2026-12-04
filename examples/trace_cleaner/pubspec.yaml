@@ -1,0 +1,7 @@
+name: axis_showcase_trace_cleaner
+description: Illustrative GPS trace filter. Not the Axis application.
+publish_to: none
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+dev_dependencies:
+  test: ^1.25.0
