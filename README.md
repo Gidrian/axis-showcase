@@ -24,6 +24,51 @@ The architecture is organized around on-device persistence, derived balances and
   <img alt="SQLite" src="https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white">
 </p>
 
+## Product
+
+These frames are from a release build on a Motorola Edge 40, 1080×2400, running fictional records created through the application. The map is omitted: the capture build had no Mapbox token, and the map surface did not draw a route.
+
+<p>
+  <a href="screenshots/mobile/01-workout-dashboard.png"><img src="screenshots/mobile/01-workout-dashboard.png" alt="Workout dashboard with the week, a volume summary, and an in-progress session" width="240"></a>
+  <a href="screenshots/mobile/02-active-workout.png"><img src="screenshots/mobile/02-active-workout.png" alt="In-progress push session listing exercises and set progress" width="240"></a>
+  <a href="screenshots/mobile/09-finance-accounts.png"><img src="screenshots/mobile/09-finance-accounts.png" alt="Finance accounts with balances in US dollars and euros" width="240"></a>
+</p>
+
+### Training
+
+<p>
+  <a href="screenshots/mobile/03-set-logging.png"><img src="screenshots/mobile/03-set-logging.png" alt="Bench press set entry with weight in kilograms and repetitions" width="240"></a>
+  <a href="screenshots/mobile/04-workout-summary.png"><img src="screenshots/mobile/04-workout-summary.png" alt="Completed legs session with duration, volume, and exercise totals" width="240"></a>
+  <a href="screenshots/mobile/05-workout-statistics.png"><img src="screenshots/mobile/05-workout-statistics.png" alt="Workout statistics with frequency and a 30-day volume chart" width="240"></a>
+</p>
+
+### Cycling
+
+<p>
+  <a href="screenshots/mobile/06-cycling-history.png"><img src="screenshots/mobile/06-cycling-history.png" alt="History list with three completed rides and their distance and speed" width="240"></a>
+  <a href="screenshots/mobile/07-ride-profile.png"><img src="screenshots/mobile/07-ride-profile.png" alt="Ride profile chart of speed and GPS elevation for a synthetic trace" width="240"></a>
+</p>
+
+The ride figures come from the synthetic trace after the application's filtering. The elevation line is GPS altitude from that trace, not a barometer and not an Open-Elevation lookup. The history cards show an effort label from the training-load estimate. They do not show a power-meter reading.
+
+### Finance
+
+<p>
+  <a href="screenshots/mobile/08-finance-transactions.png"><img src="screenshots/mobile/08-finance-transactions.png" alt="Recent transactions in the finance ledger" width="240"></a>
+  <a href="screenshots/mobile/09-finance-accounts.png"><img src="screenshots/mobile/09-finance-accounts.png" alt="Cash, checking, and euro account balances" width="240"></a>
+</p>
+
+Account balances are the replay of posted activity. One pending expense is in the ledger and is not included in the checking balance.
+
+### Notes and habits
+
+<p>
+  <a href="screenshots/mobile/10-notes.png"><img src="screenshots/mobile/10-notes.png" alt="Five fictional notes" width="240"></a>
+  <a href="screenshots/mobile/11-habits.png"><img src="screenshots/mobile/11-habits.png" alt="Daily habits with the day's completions" width="240"></a>
+</p>
+
+The notes are ordinary free notes. The vault was left empty. Device, data, and the frames that were skipped are listed in [screenshots/README.md](screenshots/README.md).
+
 ## Features
 
 The home screen has five areas: training, finance, notes, habits, and account. Cycling lives under training.
@@ -82,17 +127,17 @@ The longer view is in [System overview](architecture/system-overview.md) and [Da
 
 ## Testing and validation
 
-The checks below are what this repository actually contains and what was re-run while preparing it.
+The checks below were run while preparing this repository. The application itself is not in this tree. The build and the screenshots used an isolated copy with placeholder map and weather configuration.
 
 | Check | Result |
 | --- | --- |
-| Ledger example | `dart test` in `examples/ledger`. Integer minor-unit ledger. Not the Axis money implementation. |
-| Trace cleaner example | `dart test` in `examples/trace_cleaner`. Fictional cutoffs. Not the Axis GPS thresholds. |
-| Axis widget test | The Flutter template counter test. It does not exercise training, finance, or rides. |
+| Ledger example | `dart test` in `examples/ledger`: 6 passed. Dart 3.14.0. Integer minor units. Not the Axis money implementation. |
+| Trace cleaner example | `dart test` in `examples/trace_cleaner`: 4 passed. Dart 3.14.0. Fictional cutoffs. Not the Axis GPS thresholds. |
+| Axis widget test | `flutter test test/widget_test.dart` on the isolated copy: 1 failed. The template test looks for the text "0". It does not exercise training, finance, or rides. |
+| Release build | `flutter build apk --release` succeeded on the isolated copy. Flutter 3.50.1. |
+| Screenshots | Motorola Edge 40, 1080×2400, Android 15. Frames are in [screenshots/mobile](screenshots/mobile/). |
 | Migration tests | None in the application. Schema evolution was reviewed from the upgrade function only. |
 | Application CI | GitLab secret detection and SAST templates. No `flutter test` or `flutter build` step. |
-
-This environment does not have the Flutter SDK, and the application does not compile from a clean checkout because its map and weather configuration files are local and untracked. The application was not built or run here. Screenshot capture is a separate step, described in [screenshots/README.md](screenshots/README.md).
 
 ## Technical documentation
 
@@ -104,7 +149,7 @@ This environment does not have the Flutter SDK, and the application does not com
 - [System overview](architecture/system-overview.md)
 - [Data architecture](architecture/data-architecture.md)
 - [Diagrams](architecture/diagrams/README.md)
-- [Screenshot capture plan](screenshots/README.md)
+- [Screenshots](screenshots/README.md)
 - [Examples](examples/README.md)
 
 ## Copyright
