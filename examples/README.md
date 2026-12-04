@@ -7,4 +7,4 @@ Two small Dart programs, written for this case study. They do not import the Axi
 | [ledger](ledger/README.md) | Replaying posted entries, including transfers and conversions, in integer minor units. | The Axis finance implementation, which uses `REAL` and `double`. |
 | [trace_cleaner](trace_cleaner/README.md) | Dropping bad fixes before measuring distance. | The Axis GPS filter, its thresholds, or a recorded ride. |
 
-Run each suite from its own directory with `dart test`. Results belong in the testing section of the repository README only after they have actually been run.
+Run each suite from its own directory with `dart test`. The latest results are in the repository README. They are not application coverage.

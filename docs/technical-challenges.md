@@ -1,6 +1,6 @@
 # Technical challenges
 
-The difficulties below are the ones the implementation actually takes on. They are not a list of incidents.
+The difficulties below are the ones the implementation takes on.
 
 ## Money that has to add up later
 
@@ -8,7 +8,7 @@ Balances are derived. That removes a class of "the balance column drifted" bugs 
 
 ## A completion flag that races the derived data
 
-The workout the user finished has to survive the app being killed. The statistics screens read columns that are filled in a second transaction. Anything that assumes those columns exist for every completed session is reading a stronger guarantee than the write path offers.
+The workout the user finished has to survive the app being killed. The completed flag is committed first. Volume follows in a second transaction. Records, the streak, and the story are written after that. Anything that assumes those columns exist for every completed session is reading a stronger guarantee than the write path offers.
 
 ## GPS that is a stream, not a series of truths
 
@@ -16,7 +16,7 @@ Distance filters, accuracy filters, and a requested sampling interval interact. 
 
 ## A database that cannot be thrown away
 
-Each schema version from the first install to version 27 may be sitting on a phone. Migrations have to tolerate a file that skipped nothing, and a file that is only one version behind. Rebuild-and-copy steps are where a missed column becomes silent data loss. The partial unique indexes require a cleanup of in-progress drafts first, which deletes drafts on purpose.
+Each schema version from the first install to version 27 may be sitting on a phone. sqflite applies `onUpgrade` in one transaction and advances the version when the callback returns. Steps that catch their own errors can leave that step skipped at the new version. Rebuild-and-copy is where a missed column becomes silent data loss. The partial unique indexes require a cleanup of in-progress drafts first, which deletes drafts on purpose.
 
 ## Restore that looks transactional
 

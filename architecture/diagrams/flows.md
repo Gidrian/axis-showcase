@@ -2,7 +2,7 @@
 
 ## Workout completion
 
-The session row and its drop sets commit first. Derived training numbers commit second. The gap between them is the limitation described in the case study.
+The session is marked complete first. Volume commits in a second transaction. Records, the streak, and the story are written after that. The gap is the limitation in the case study.
 
 ```mermaid
 sequenceDiagram
@@ -10,14 +10,16 @@ sequenceDiagram
   participant S as Workout service
   participant DB as SQLite
   UI->>S: Complete session
-  S->>DB: Transaction 1 — mark complete, replace drop sets
+  S->>DB: Transaction 1 — mark complete, clear volume, replace drop sets
   DB-->>S: Committed
-  S->>DB: Transaction 2 — volume, metrics, records, streak, fatigue, story
+  S->>DB: Transaction 2 — volume and exercise metrics
   DB-->>S: Committed
+  S->>DB: Personal records and streak
+  S->>DB: Effort, fatigue, and session story
   S-->>UI: Session completed
 ```
 
-If the process dies after transaction 1, the session is complete and the derived columns are still empty.
+If the process dies after transaction 1, the session is complete and its volume is still null. A failure while saving records or the story does not roll the volume write back.
 
 ## GPS
 

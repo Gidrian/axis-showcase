@@ -24,8 +24,4 @@ A screen calls a provider, the provider calls a service, and the service writes 
 
 ## Schema
 
-`AppConstants.databaseVersion` is 27. Opening the database runs `onCreate` for a new file and `onUpgrade` when the stored version is lower. The upgrade function is a sequence of `if (oldVersion < N)` blocks. It is the only migration mechanism.
-
-## What this document does not claim
-
-The application was not built or run while this note was written. Behaviour below is taken from the service and database code, not from a live session.
+`AppConstants.databaseVersion` is 27. Opening the database runs `onCreate` for a new file and `onUpgrade` when the stored version is lower. Both callbacks run inside one transaction. The upgrade function is a sequence of `if (oldVersion < N)` blocks. It is the only migration mechanism.

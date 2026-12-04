@@ -1,6 +1,6 @@
 # Architectural decisions
 
-These records describe choices visible in the Axis code. The "alternatives" lines are retrospective comparisons. They are not a claim that each option was prototyped.
+These records describe the choices in the Axis code: the context, the decision, and the trade-off that came with it.
 
 ## Local persistence, external services for the rest
 
@@ -18,13 +18,13 @@ These records describe choices visible in the Axis code. The "alternatives" line
 
 **Alternative.** A stored balance is cheaper to read and can diverge from the rows. Integer minor units are the sounder arithmetic. Axis uses `REAL` and `double`. See the ledger case study.
 
-## Two writes to complete a workout
+## Staged workout completion
 
-**Decision.** The session is marked complete, and its drop sets are replaced, in one transaction. Volume, records, streak, fatigue, and the story are written in a second transaction.
+**Decision.** The session is marked complete, with stored volume cleared and drop sets replaced, in one transaction. Volume and per-exercise metrics follow in a second transaction. Personal records, the streak, fatigue, and the session story are written after that commit.
 
-**Why it fits.** The durable fact is the completed session. The other numbers are functions of it.
+**Why it fits.** The durable fact is that the workout finished. The other numbers are functions of the sets. Committing the flag first means a kill during the later work cannot put the session back in progress.
 
-**Alternative.** A single transaction would remove the window where the session is complete and the derived columns are empty. That window is present in the implementation.
+**Alternative.** One transaction around the session, the metrics, the records, and the story would close the gaps between those writes. The implementation leaves the gaps. The next launch does not recompute a completed session whose derived columns are empty.
 
 ## Filtered traces, then estimates
 
@@ -44,8 +44,10 @@ These records describe choices visible in the Axis code. The "alternatives" line
 
 ## Incremental migrations
 
-**Decision.** `onUpgrade` creates missing tables, adds missing columns, rebuilds tables and copies rows, prepares rows before new indexes, and recalculates ride metrics on a best-effort basis.
+**Decision.** `onUpgrade` creates missing tables, adds missing columns, rebuilds tables and copies rows, deletes extra in-progress drafts before new unique indexes, and recalculates stored ride metrics.
 
-**Why it fits.** The file being migrated is the user's only copy.
+**Why it fits.** The file being migrated is the only copy of the data. sqflite runs `onCreate` and `onUpgrade` inside one exclusive transaction and writes the schema version in that same transaction after the callback returns. An error that leaves the callback rolls the upgrade back, and the stored version does not change.
 
-**Alternative.** Replacing the database on upgrade is simpler and discards that copy. Axis does not do that. The upgrade path was not executed against historical files.
+**Trade-off.** The notes-title rebuild, the habits rebuild, the in-progress indexes, and the ride-metric refresh catch their own errors. A caught failure does not roll the upgrade back, so the version can advance with that step skipped or only partly applied. The upgrade was not executed against historical database files.
+
+**Alternative.** Replacing the database on upgrade is simpler and discards the existing file. Axis does not do that.

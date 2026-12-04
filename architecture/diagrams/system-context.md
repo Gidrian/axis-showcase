@@ -61,4 +61,4 @@ flowchart TD
   Create --> Done
 ```
 
-`onUpgrade` does not replace the file. Each step is meant to leave the existing rows readable at the new version.
+`onUpgrade` does not replace the file. sqflite runs the callback in one transaction and stores the new version when the callback returns. A step that catches its own error can be skipped while the version still advances.

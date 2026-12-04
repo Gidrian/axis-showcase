@@ -4,7 +4,7 @@ One file, `axis.db`, holds the tables. The paragraphs below name the tables that
 
 ## Training
 
-A workout session is a row plus a JSON document of exercises and sets. Drop sets are also relational rows, so a set can be queried without parsing the document. Completing a session writes the document's completed flag in one transaction, then writes volume, per-exercise metrics, personal records, streak, fatigue, and a session story in a second transaction.
+A workout session is a row plus a JSON document of exercises and sets. Drop sets are also relational rows. Completing a session first commits the completed flag, a null volume, and the drop-set rows. A second transaction writes volume and per-exercise metrics. Personal records, the streak, fatigue, and the session story are written after that commit.
 
 `workout_templates` stores reusable sessions. Habit rows use the current binary completion model: a habit is done for a day or it is not.
 
@@ -56,6 +56,6 @@ Foreign-key clauses appear in the schema. The open path that was reviewed does n
 
 ## Backup shape
 
-A backup is a JSON document: metadata, then a table name mapped to its rows. Restore runs inside one SQLite transaction, and row-level errors inside that transaction are caught. An empty table in the backup does not clear the local table. Workout templates are merged rather than replaced wholesale. A schema version mismatch warns and continues. After restore, stored ride metrics are recalculated.
+A backup is a JSON document: metadata, then a table name mapped to its rows. Restore applies the rows inside one SQLite transaction. Errors on individual rows are caught inside that transaction, so a bad row does not roll the restore back. An empty table in the backup does not clear the local table. Workout templates are merged rather than replaced. A schema version mismatch warns and continues. After the transaction commits, stored ride metrics are recalculated. If that recalculation throws, the restored rows are already committed.
 
-That is a best-effort restore. It is not a guarantee that the file matches the backup byte for byte, or that a mid-restore failure rolls every row back. The catch sits inside the transaction.
+That is a best-effort restore. It does not make the file a byte-for-byte copy of the backup.

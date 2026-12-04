@@ -1,6 +1,6 @@
 # Deployment overview
 
-Axis is a mobile application distributed as a Flutter build. It is not a server, and this case study does not describe a production cluster because there isn't one.
+Axis is a mobile application distributed as a Flutter build. There is no Axis server in this design.
 
 ## What a build needs
 
@@ -8,7 +8,7 @@ Axis is a mobile application distributed as a Flutter build. It is not a server,
 - Local configuration files for Mapbox and weather. The manifest's example files are the templates. The real files are gitignored in the application repository and are not part of this case study.
 - No Axis backend, database server, or container.
 
-A clean checkout of the application does not compile until those two configuration files exist. That was confirmed by the imports in the entrypoint and the ride screen, not by running a build. This environment has no Flutter SDK.
+A clean checkout of the application does not compile until those two configuration files exist. The entrypoint and the ride screen import them unconditionally.
 
 ## What runs in CI
 
@@ -16,8 +16,8 @@ The application's GitLab pipeline includes the secret-detection and SAST templat
 
 ## What "offline" means in practice
 
-Once installed, the features that only touch SQLite work without a network. The first launch still needs a build that was produced with the map and weather configuration compiled in, because those imports are unconditional. After that, a missing network drops maps, weather, elevation lookup, catalog refresh, and Drive upload. It does not drop the local records.
+Once installed, the features that only touch SQLite work without a network. A missing network drops maps, weather, elevation lookup, catalog refresh, and Drive upload. It does not drop the local records.
 
-## What this environment did not do
+## Demonstration
 
-The application was not built, installed, or screenshot. Capture steps for a machine that has Flutter are in [screenshots/README.md](../screenshots/README.md).
+A release build was installed on a Motorola Edge 40 running Android 15. The screenshots in [screenshots/mobile](../screenshots/mobile/) are from that build, using fictional data. The map was not captured. The build had no Mapbox token, and the map surface did not draw a route.

@@ -26,8 +26,8 @@ Map, weather, elevation, catalog, and Drive requests leave the device. Their cre
 | Completing a workout | Session flag and drop sets, then derived statistics in a later transaction. |
 | Saving a ride sample | The filtered trace the recorder accepted. |
 | Restoring a backup | One transaction, with per-row errors caught inside it. Not a guarantee that every table matches the file. |
-| Upgrading the schema | The `onUpgrade` steps. Ride-metric refresh logs failures and continues. |
+| Upgrading the schema | One transaction around `onUpgrade`, including the version write. Caught errors in the notes, habits, in-progress-index, and ride-metric steps do not roll that transaction back. |
 
 ## What this page leaves out
 
-How the PIN is stored, how a backup key is derived, and the configuration of third-party credentials are deliberately not described here. Those notes are private. This repository does not claim that any of that handling has been changed.
+How the PIN is stored and how a backup key is derived are not described here.
